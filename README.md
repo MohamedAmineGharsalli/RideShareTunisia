@@ -58,7 +58,7 @@ A professional ride-sharing application built with Django, designed specifically
 
 1. **Navigate to the project folder**
    ```bash
-   cd "BoltCloneDjango - Copie"
+   cd "RideShareTunisia"
    ```
 
 2. **Create and activate virtual environment** (if not already done)
