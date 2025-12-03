@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-md-8 col-lg-6">
+        <div class="card-custom card-glass animate-fade-in">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold mb-1">Where to?</h2>
+                <p class="text-muted small">Request a ride in seconds</p>
+            </div>
+
+            <div class="alert alert-info bg-opacity-10 border-0 rounded-3 mb-4 d-flex align-items-center">
+                <span class="fs-4 me-3">ℹ️</span>
+                <small><strong>Demo Mode:</strong> Select from the dropdown or use quick buttons.</small>
+            </div>
+
+            <!-- Error Alert -->
+            <div id="errorAlert" class="alert alert-danger border-0 rounded-3 mb-4 d-none">
+                <span class="fs-5 me-2">⚠️</span>
+                <span id="errorMessage"></span>
+            </div>
+
+            <form method="post" id="rideForm" class="needs-validation" novalidate>
+                {% csrf_token %}
+
+                <div class="mb-4">
+                    <label class="form-label text-success fw-bold">● Pickup Location</label>
+                    <div class="input-group">
+                        {{ form.origin_address }}
+                        <button type="button" class="btn btn-outline-secondary" onclick="fillOrigin()"
+                            title="Use Current Location">
+                            📍 Current
+                        </button>
+                    </div>
+                    <small id="originStatus" class="text-muted"></small>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-danger fw-bold">📍 Destination</label>
+                    <div class="input-group">
+                        {{ form.dest_address }}
+                        <button type="button" class="btn btn-outline-secondary" onclick="fillDest()"
+                            title="Pick Random Destination">
+                            🎲 Random
+                        </button>
+                    </div>
+                    <small id="destStatus" class="text-muted"></small>
+                </div>
+
+                <!-- Price Preview -->
+                <div id="pricePreview" class="alert alert-success bg-opacity-10 border-0 rounded-3 mb-4 d-none">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>💰 Estimated Price:</span>
+                        <strong class="fs-5" id="estimatedPrice">--</strong>
+                    </div>
+                    <small class="text-muted d-block mt-1">Distance: <span id="estimatedDistance">--</span> km</small>
+                </div>
+
+                <!-- Hidden Lat/Lng fields -->
+                {{ form.origin_lat }}
+                {{ form.origin_lng }}
+                {{ form.dest_lat }}
+                {{ form.dest_lng }}
+
+                <div class="d-grid mt-5">
+                    <button type="submit" id="submitBtn" class="btn btn-primary-gradient btn-custom btn-lg shadow-lg">
+                        <span id="btnText">Request Ride</span>
+                        <span id="btnLoader" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Tunisia Location Autocomplete Datalists -->
+<datalist id="tunis-locations">
+    <!-- Tunis -->
+    <option value="Avenue Habib Bourguiba, Tunis">
+    <option value="La Marsa, Tunis">
+    <option value="Carthage, Tunis">
+    <option value="Bardo Museum, Tunis">
+    <option value="Sidi Bou Said, Tunis">
+    <option value="Lac de Tunis, Tunis">
+    <option value="Aéroport Tunis-Carthage">
+    <option value="Medina de Tunis">
+    <option value="Gammarth, Tunis">
+    <option value="El Menzah, Tunis">
+    <option value="Ennasr, Tunis">
+    <option value="Centre Urbain Nord, Tunis">
+    <option value="Berges du Lac, Tunis">
+    <option value="La Goulette, Tunis">
+    <!-- Sousse -->
+    <option value="Sahloul, Sousse">
+    <option value="Khzema, Sousse">
+    <option value="Riadh, Sousse">
+    <option value="Hammam Sousse, Sousse">
+    <option value="Port El Kantaoui, Sousse">
+    <option value="Medina de Sousse">
+    <option value="Sousse Centre-Ville">
+</datalist>
+
+<script>
+    // Complete Tunisia coordinates database
+    const tunisLocations = {
+        // Tunis
+        'Avenue Habib Bourguiba, Tunis': { lat: 36.8065, lng: 10.1815 },
+        'La Marsa, Tunis': { lat: 36.8515, lng: 10.2318 },
+        'Carthage, Tunis': { lat: 36.8620, lng: 10.1956 },
+        'Bardo Museum, Tunis': { lat: 36.8189, lng: 10.1658 },
+        'Sidi Bou Said, Tunis': { lat: 36.8682, lng: 10.3419 },
+        'Lac de Tunis, Tunis': { lat: 36.8372, lng: 10.2272 },
+        'Aéroport Tunis-Carthage': { lat: 36.8510, lng: 10.2275 },
+        'Medina de Tunis': { lat: 36.8160, lng: 10.1699 },
+        'Gammarth, Tunis': { lat: 37.0693, lng: 10.2894 },
+        'El Menzah, Tunis': { lat: 36.8395, lng: 10.1836 },
+        'Ennasr, Tunis': { lat: 36.8562, lng: 10.1872 },
+        'Centre Urbain Nord, Tunis': { lat: 36.8442, lng: 10.1903 },
+        'Berges du Lac, Tunis': { lat: 36.8397, lng: 10.2363 },
+        'La Goulette, Tunis': { lat: 36.8184, lng: 10.3055 },
+        // Sousse
+        'Sahloul, Sousse': { lat: 35.8254, lng: 10.5965 },
+        'Khzema, Sousse': { lat: 35.8345, lng: 10.6123 },
+        'Riadh, Sousse': { lat: 35.8289, lng: 10.6045 },
+        'Hammam Sousse, Sousse': { lat: 35.8602, lng: 10.6034 },
+        'Port El Kantaoui, Sousse': { lat: 35.8935, lng: 10.5965 },
+        'Medina de Sousse': { lat: 35.8279, lng: 10.6407 },
+        'Sousse Centre-Ville': { lat: 35.8256, lng: 10.6369 }
+    };
+
+    // Calculate distance between two coordinates
+    function calculateDistance(lat1, lng1, lat2, lng2) {
+        const R = 111; // km per degree (approximate)
+        const dx = (lat2 - lat1) * R;
+        const dy = (lng2 - lng1) * R * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    // Calculate price based on distance
+    function calculatePrice(distance) {
+        const base = 3.50;
+        const rate = 2.00;
+        return (base + distance * rate).toFixed(2);
+    }
+
+    // Update price preview
+    function updatePricePreview() {
+        const originLat = document.getElementById('id_origin_lat').value;
+        const originLng = document.getElementById('id_origin_lng').value;
+        const destLat = document.getElementById('id_dest_lat').value;
+        const destLng = document.getElementById('id_dest_lng').value;
+
+        if (originLat && originLng && destLat && destLng) {
+            const distance = calculateDistance(
+                parseFloat(originLat), parseFloat(originLng),
+                parseFloat(destLat), parseFloat(destLng)
+            );
+            const price = calculatePrice(distance);
+
+            document.getElementById('pricePreview').classList.remove('d-none');
+            document.getElementById('estimatedPrice').textContent = price + ' DT';
+            document.getElementById('estimatedDistance').textContent = distance.toFixed(2);
+        } else {
+            document.getElementById('pricePreview').classList.add('d-none');
+        }
+    }
+
+    // Show error message
+    function showError(message) {
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        errorMessage.textContent = message;
+        errorAlert.classList.remove('d-none');
+        setTimeout(() => errorAlert.classList.add('d-none'), 5000);
+    }
+
+    // Auto-fill coordinates when selecting a location
+    function autoFillCoordinates(inputElement, latField, lngField, statusElement) {
+        const location = inputElement.value;
+        if (tunisLocations[location]) {
+            const coords = tunisLocations[location];
+            document.getElementById(latField).value = coords.lat;
+            document.getElementById(lngField).value = coords.lng;
+            statusElement.textContent = '✓ Location set';
+            statusElement.className = 'text-success small';
+            updatePricePreview();
+        } else {
+            document.getElementById(latField).value = '';
+            document.getElementById(lngField).value = '';
+            statusElement.textContent = '⚠ Please select a valid location from the list';
+            statusElement.className = 'text-warning small';
+            updatePricePreview(); // Clear price if coordinates are invalid
+        }
+    }
+
+    // Quick fill functions
+    function fillOrigin() {
+        const input = document.getElementById('id_origin_address');
+        input.value = "Avenue Habib Bourguiba, Tunis";
+        autoFillCoordinates(input, 'id_origin_lat', 'id_origin_lng', document.getElementById('originStatus'));
+    }
+
+    function fillDest() {
+        const locations = Object.keys(tunisLocations);
+        const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+        const input = document.getElementById('id_dest_address');
+        input.value = randomLocation;
+        autoFillCoordinates(input, 'id_dest_lat', 'id_dest_lng', document.getElementById('destStatus'));
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const originInput = document.getElementById('id_origin_address');
+        const destInput = document.getElementById('id_dest_address');
+        const form = document.getElementById('rideForm');
+
+        // Add datalist
+        originInput.setAttribute('list', 'tunis-locations');
+        destInput.setAttribute('list', 'tunis-locations');
+
+        // Add custom classes
+        document.querySelectorAll('input[type="text"]').forEach(input => {
+            input.classList.add('form-control-custom');
+            input.style.borderRadius = '16px 0 0 16px';
+        });
+
+        // Fix button rounded corners
+        document.querySelectorAll('.input-group .btn').forEach(btn => {
+            btn.style.borderRadius = '0 16px 16px 0';
+        });
+
+        // Auto-fill on input change
+        originInput.addEventListener('change', function () {
+            autoFillCoordinates(this, 'id_origin_lat', 'id_origin_lng', document.getElementById('originStatus'));
+        });
+
+        destInput.addEventListener('change', function () {
+            autoFillCoordinates(this, 'id_dest_lat', 'id_dest_lng', document.getElementById('destStatus'));
+        });
+
+        // Form validation
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const originLat = document.getElementById('id_origin_lat').value;
+            const originLng = document.getElementById('id_origin_lng').value;
+            const destLat = document.getElementById('id_dest_lat').value;
+            const destLng = document.getElementById('id_dest_lng').value;
+            const originAddress = originInput.value.trim();
+            const destAddress = destInput.value.trim();
+
+            // Validation
+            if (!originAddress || !destAddress) {
+                showError('Please enter both pickup and destination locations');
+                return;
+            }
+
+            if (!originLat || !originLng) {
+                showError('Please select a valid pickup location from the list');
+                originInput.focus();
+                return;
+            }
+
+            if (!destLat || !destLng) {
+                showError('Please select a valid destination from the list');
+                destInput.focus();
+                return;
+            }
+
+            if (originAddress === destAddress) {
+                showError('Pickup and destination cannot be the same');
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+
+            submitBtn.disabled = true;
+            btnText.classList.add('d-none');
+            btnLoader.classList.remove('d-none');
+
+            // Submit the form
+            form.submit();
+        });
+    });
+</script>
+{% endblock %}

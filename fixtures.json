@@ -1,0 +1,139 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "username": "driver1",
+      "password": "pbkdf2_sha256$600000$YourHashHere$...",
+      "email": "driver1@example.tn",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2023-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.userprofile",
+    "pk": 1,
+    "fields": {
+      "user": 1,
+      "role": "driver",
+      "phone": "+216 98 765 432"
+    }
+  },
+  {
+    "model": "rides.vehicle",
+    "pk": 1,
+    "fields": {
+      "driver": 1,
+      "model": "Renault Clio",
+      "plate": "TN-123-456"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "username": "driver2",
+      "password": "pbkdf2_sha256$600000$YourHashHere$...",
+      "email": "driver2@example.tn",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2023-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.userprofile",
+    "pk": 2,
+    "fields": {
+      "user": 2,
+      "role": "driver",
+      "phone": "+216 22 123 456"
+    }
+  },
+  {
+    "model": "rides.vehicle",
+    "pk": 2,
+    "fields": {
+      "driver": 2,
+      "model": "Peugeot 208",
+      "plate": "TN-789-123"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+      "username": "rider1",
+      "password": "pbkdf2_sha256$600000$YourHashHere$...",
+      "email": "rider1@example.tn",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2023-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.userprofile",
+    "pk": 3,
+    "fields": {
+      "user": 3,
+      "role": "rider",
+      "phone": "+216 55 111 222"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 4,
+    "fields": {
+      "username": "rider2",
+      "password": "pbkdf2_sha256$600000$YourHashHere$...",
+      "email": "rider2@example.tn",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2023-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "accounts.userprofile",
+    "pk": 4,
+    "fields": {
+      "user": 4,
+      "role": "rider",
+      "phone": "+216 20 333 444"
+    }
+  },
+  {
+    "model": "rides.ride",
+    "pk": 1,
+    "fields": {
+      "rider": 3,
+      "driver": null,
+      "origin_lat": "36.8065",
+      "origin_lng": "10.1815",
+      "dest_lat": "36.8515",
+      "dest_lng": "10.2318",
+      "origin_address": "Avenue Habib Bourguiba, Tunis",
+      "dest_address": "La Marsa, Tunis",
+      "status": "REQUESTED",
+      "price": "17.50",
+      "requested_at": "2023-10-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "rides.ride",
+    "pk": 2,
+    "fields": {
+      "rider": 4,
+      "driver": 1,
+      "origin_lat": "36.8189",
+      "origin_lng": "10.1658",
+      "dest_lat": "36.8620",
+      "dest_lng": "10.1956",
+      "origin_address": "Bardo Museum, Tunis",
+      "dest_address": "Carthage, Tunis",
+      "status": "ACCEPTED",
+      "price": "15.00",
+      "requested_at": "2023-10-27T11:00:00Z",
+      "accepted_at": "2023-10-27T11:05:00Z"
+    }
+  }
+]

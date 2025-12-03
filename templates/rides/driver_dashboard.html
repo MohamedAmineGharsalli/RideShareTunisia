@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 animate-fade-in">
+    <h2 class="fw-bold mb-0">Driver Dashboard</h2>
+    <div class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+        Status: Online
+    </div>
+</div>
+
+<div class="row g-4 animate-fade-in">
+    <!-- Available Rides Column -->
+    <div class="col-lg-6">
+        <div class="card-custom bg-light border-0 h-100">
+            <h4 class="mb-4 d-flex align-items-center">
+                <span class="me-2">📡</span> Available Rides
+                <span class="badge bg-primary rounded-pill ms-2 fs-6">{{ available_rides|length }}</span>
+            </h4>
+
+            <div class="d-flex flex-column gap-3">
+                {% for ride in available_rides %}
+                <div class="card-custom bg-white shadow-sm border-0 p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="fw-bold text-primary mb-0">New Request #{{ ride.id }}</h6>
+                        <span class="fw-bold">{{ ride.price }} DT</span>
+                    </div>
+
+                    <div class="mb-3 small">
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="text-success me-2">●</span> {{ ride.origin_address }}
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="text-danger me-2">📍</span> {{ ride.dest_address }}
+                        </div>
+                    </div>
+
+                    <a href="{% url 'ride_detail' ride.id %}" class="btn btn-primary-gradient btn-custom btn-sm w-100">
+                        View & Accept
+                    </a>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-muted">
+                    <p class="mb-0">Searching for nearby rides...</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Active & History Column -->
+    <div class="col-lg-6">
+        <!-- Active Rides -->
+        <div class="mb-5">
+            <h4 class="mb-3">My Active Rides</h4>
+            {% for ride in my_rides %}
+            <div class="card-custom border-2 border-success p-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Ride #{{ ride.id }}</h5>
+                    <span class="badge bg-warning text-dark">{{ ride.status }}</span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="text-success me-2">●</span> {{ ride.origin_address }}
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="text-danger me-2">📍</span> {{ ride.dest_address }}
+                    </div>
+                </div>
+
+                <a href="{% url 'ride_detail' ride.id %}" class="btn btn-success btn-custom w-100">
+                    Manage Ride
+                </a>
+            </div>
+            {% empty %}
+            <div class="alert alert-light border-0 shadow-sm text-center">
+                No active rides.
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- History -->
+        <div>
+            <h4 class="mb-3">Recent History</h4>
+            <div class="list-group list-group-flush rounded-3 shadow-sm">
+                {% for ride in history %}
+                <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <span class="fw-medium">Ride #{{ ride.id }}</span>
+                        <small class="text-muted d-block">{{ ride.requested_at|date:"M d, H:i" }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="fw-bold d-block">{{ ride.price }} DT</span>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary">COMPLETED</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-center text-muted p-3">
+                    No history yet.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
